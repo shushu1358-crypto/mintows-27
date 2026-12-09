@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: mintows-x64-worker
+    runtime: docker
+    dockerfilePath: ./x64-worker/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: MINTOWS_X64_WORKER_TOKEN
+        generateValue: true
+      - key: MINTOWS_X64_EXECUTION_ENABLED
+        value: "false"
+      - key: MAX_UPLOAD_BYTES
+        value: "52428800"
+      - key: EXECUTION_TIMEOUT_MS
+        value: "300000"
