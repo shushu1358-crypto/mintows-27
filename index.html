@@ -2337,53 +2337,7 @@ function mintowsBlockedHTML(url){
  <div class="note">mintows本体を使う場合は、外側のブラウザからmintowsのHTMLファイルを直接開いてください。</div>
  </main>
 
-<div id="charmap-launcher" onclick="openCharMap()" title="文字コード表" style="position:fixed;left:105px;top:18px;width:84px;text-align:center;font-size:11px;cursor:pointer;z-index:150;color:#fff;text-shadow:0 1px 3px #16466c"><div style="width:46px;height:46px;margin:auto;background:#fff;border:1px solid #bfc4cc;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:25px">🔤</div><div style="margin-top:3px">文字コード表</div></div><script>
-/* mintows Local Memory Advisor v1: browser-local memory telemetry only. */
-(function(){
- 'use strict';
- const mib=n=>Math.round(n/1048576);
- function getInfo(){
-  const nav=navigator||{}; const perf=performance||{}; const mem=perf.memory||null;
-  const deviceGB=Number(nav.deviceMemory)||0;
-  const total=mem&&Number(mem.jsHeapSizeLimit)||0;
-  const used=mem&&Number(mem.usedJSHeapSize)||0;
-  const limit=mem&&Number(mem.totalJSHeapSize)||0;
-  let tier='unknown', recommendation='ブラウザが詳細なメモリ情報を公開していません';
-  if(deviceGB){
-   tier=deviceGB<=2?'low':deviceGB<=4?'medium':deviceGB<=8?'high':'very-high';
-   recommendation=deviceGB<=2?'軽量モード推奨。大きなEXEや複数アプリの同時起動を避けてください。':deviceGB<=4?'標準モード。大きなアプリは1つずつ起動してください。':'ローカル実行を優先できます。実際の空きRAMはOS・他アプリにも左右されます。';
-  }
-  return {deviceMemoryGB:deviceGB||null,tier,jsHeapLimitMiB:total?mib(total):null,jsHeapUsedMiB:used?mib(used):null,jsHeapAllocatedMiB:limit?mib(limit):null,recommendation,source:mem?'performance.memory (Chromium非標準)':'navigator.deviceMemory (概算・丸め値)',note:'物理RAMの空き容量ではありません。ブラウザはプライバシー/安全上、正確な空きRAMを公開しません。'};
- }
- window.mintowsGetLocalMemoryInfo=getInfo;
- function render(){
-  const body=document.getElementById('mintowsBoxedwineBody');
-  if(!body||document.getElementById('mintows-memory-advisor'))return;
-  const bar=document.createElement('div');bar.id='mintows-memory-advisor';
-  bar.style.cssText='position:absolute;z-index:30;left:0;right:0;top:0;min-height:32px;padding:5px 9px;box-sizing:border-box;background:#eaf3ff;border-bottom:1px solid #c8dafa;color:#17365d;font:11px system-ui,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
-  bar.innerHTML='<b>🧠 PCメモリ優先</b><span id="mintows-memory-summary">メモリ情報を確認中…</span><span style="margin-left:auto" id="mintows-memory-mode">ローカル実行</span>';
-  body.insertBefore(bar,body.firstChild);
-  const refresh=()=>{const d=getInfo();const el=document.getElementById('mintows-memory-summary');if(!el)return;let s=d.deviceMemoryGB?('端末メモリ目安 '+d.deviceMemoryGB+'GB'):'端末メモリ: 詳細取得不可';if(d.jsHeapUsedMiB!==null)s+=' · JS '+d.jsHeapUsedMiB+'/'+(d.jsHeapLimitMiB||'?')+'MiB';el.textContent=s;bar.title=d.recommendation+'\n'+d.note+'\n取得元: '+d.source;};
-  refresh(); if(window.__mintowsMemoryTimer)clearInterval(window.__mintowsMemoryTimer);window.__mintowsMemoryTimer=setInterval(refresh,5000);
- }
- const oldOpen=window.openMintowsExeRunner;
- if(typeof oldOpen==='function'){
-  window.openMintowsExeRunner=async function(){
-   const d=getInfo();
-   if(d.deviceMemoryGB&&d.deviceMemoryGB<=2){
-    const ok=confirm('端末メモリの推定値が'+d.deviceMemoryGB+'GBです。ブラウザやOSのメモリ不足で停止する可能性があります。軽量アプリのみ実行することをおすすめします。続行しますか？');
-    if(!ok)return;
-   }
-   return oldOpen.apply(this,arguments);
-  };
- }
- const observer=new MutationObserver(()=>{if(document.getElementById('mintowsBoxedwineBody'))render();});
- if(document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true});
- window.addEventListener('beforeunload',()=>{if(window.__mintowsMemoryTimer)clearInterval(window.__mintowsMemoryTimer);observer.disconnect();});
-})();
-
-</script>
-</body></html>`;
+<div id="charmap-launcher" onclick="openCharMap()" title="文字コード表" style="position:fixed;left:105px;top:18px;width:84px;text-align:center;font-size:11px;cursor:pointer;z-index:150;color:#fff;text-shadow:0 1px 3px #16466c"><div style="width:46px;height:46px;margin:auto;background:#fff;border:1px solid #bfc4cc;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:25px">🔤</div><div style="margin-top:3px">文字コード表</div></div></body></html>`;
 }
 function browserOpenSelfPageOutside(entry){
  // 1.3.46: do NOT navigate the real outer browser.
