@@ -32,3 +32,9 @@ This repository contains the mintows 27.1.3 web build and the optional hybrid-ru
 - The free Render service may sleep when idle and has limited CPU/RAM. It is a prototype target, not a production Windows execution host.
 - The EXE-enabled HTML is included as a release artifact. GitHub Pages serves the lightweight NoEXE build at the root by default.
 - Do not commit API tokens, passwords, or private user data.
+
+## Hybrid x64 ルーティング準備（v0.3）
+- mintowsはPEヘッダーを確認し、x86のみ既存のローカルBoxedwineへ渡します。
+- x64/ARM64は32bitランタイムへ誤投入しないよう停止し、クラウドワーカー未接続の案内を表示します。
+- `GET /api/x64/status` でワーカー状態を確認できます。
+- 現在は隔離ワーカー・実行・画面転送は未実装で、実行は無効のままです。詳細は `runtime-gateway/X64_WORKER_SPEC_JP.md` を参照してください。

@@ -3420,6 +3420,20 @@ async function openMintowsExeRunner(name,obj){
    if(!blob) throw new Error('EXEデータを取得できませんでした');
 
    const exeBytes=new Uint8Array(await blob.arrayBuffer());
+   // PE machine check: Boxedwine build bundled in this release is the existing local x86 path.
+   // Never feed an x64 PE to that runtime and claim it is supported.
+   let peArch='unknown';
+   try{const dv=new DataView(exeBytes.buffer,exeBytes.byteOffset,exeBytes.byteLength);if(exeBytes.length>=64&&dv.getUint16(0,true)===0x5a4d){const off=dv.getUint32(0x3c,true);if(off+6<=exeBytes.length&&dv.getUint32(off,true)===0x4550){const m=dv.getUint16(off+4,true);peArch=m===0x014c?'x86':m===0x8664?'x64':m===0xaa64?'arm64':'unknown';}}}catch(_){ }
+   if(peArch==='x64'||peArch==='arm64'){
+     const body=w.querySelector('#mintowsBoxedwineBody');
+     body.innerHTML='<div style="padding:22px;font:14px system-ui;color:#243044"><h2>☁️ '+(peArch==='x64'?'64bit':'ARM64')+' EXEを検出しました</h2><p>このファイルを既存の32bit Boxedwineへ渡すことはできません。</p><p>ハイブリッド実行ルートを選択しましたが、隔離されたx64クラウドワーカーはまだ接続・検証されていません。</p><div style="padding:12px;background:#fff4db;border:1px solid #e7c77b;border-radius:8px">状態：クラウド実行環境の準備待ち。ファイルはアップロードも実行もしていません。</div><p style="color:#687386;font-size:12px">安全のため、実行可能なワーカーが確認できるまで起動を停止しています。</p></div>';
+     return;
+   }
+   if(peArch!=='x86'){
+     const body=w.querySelector('#mintowsBoxedwineBody');
+     body.innerHTML='<div style="padding:22px;font:14px system-ui;color:#243044"><h2>EXE形式を確認できません</h2><p>有効なWindows x86 PEファイルではないため、実行を中止しました。</p></div>';
+     return;
+   }
    const payload=makeSingleFileZipBase64(String(name||'program.exe'),exeBytes);
    const exePath='c:/'+String(name||'program.exe').replace(/\\/g,'/');
 

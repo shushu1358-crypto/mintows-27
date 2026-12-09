@@ -11,6 +11,7 @@ app.use(express.static("public"));
 const PORT = Number(process.env.PORT || 3000);
 const API_TOKEN = process.env.MINTOWS_RUNTIME_TOKEN || "";
 const MAX_BYTES = Number(process.env.MAX_EXE_BYTES || 50 * 1024 * 1024);
+const X64_WORKER_URL = (process.env.MINTOWS_X64_WORKER_URL || "").replace(/\/$/, "");
 const SESSION_TTL_MS = Number(process.env.SESSION_TTL_MS || 15 * 60 * 1000);
 const sessions = new Map();
 
@@ -45,8 +46,8 @@ function pruneSessions() {
 setInterval(pruneSessions, 60_000).unref();
 
 app.get("/api/health", (req, res) => res.json({
-  ok: true, service: "mintows-hybrid-runtime-gateway", version: "0.2.0",
-  mode: "inspection-and-session-reservation", executionEnabled: false,
+  ok: true, service: "mintows-hybrid-runtime-gateway", version: "0.3.0",
+  mode: "hybrid-router-worker-pending", executionEnabled: false,
   limits: { maxUploadBytes: MAX_BYTES, storage: "ephemeral", sessionTtlSeconds: Math.floor(SESSION_TTL_MS / 1000) }
 }));
 
@@ -92,11 +93,18 @@ app.post("/api/launch", auth, (req, res) => res.status(501).json({
   message: "No isolated Windows-compatible worker is installed. This gateway will not execute uploaded programs."
 }));
 
+app.get("/api/x64/status", (req, res) => res.json({
+  ok: true, architecture: "x64", mode: "cloud", ready: false,
+  workerConfigured: Boolean(X64_WORKER_URL), executionEnabled: false,
+  reason: X64_WORKER_URL ? "worker_health_check_required" : "MINTOWS_X64_WORKER_URL_not_configured",
+  note: "Gateway routing is prepared, but no isolated x64 execution worker is enabled."
+}));
+
 app.get("/api/runtime-info", (req, res) => res.json({
   local: { x86: "supported by existing mintows embedded runtime (subject to app compatibility)", x64: "depends on local runtime build" },
-  cloud: { x86: "session reservation API ready; isolated worker not installed", x64: "session reservation API ready; isolated worker not installed", arm64: "not promised" },
-  features: { peInspection: true, sessionReservation: true, sessionStatus: true, sessionCancellation: true, binaryExecution: false, desktopStreaming: false },
-  note: "This gateway inspects PE architecture and manages temporary session reservations only; it does not execute uploaded programs."
+  cloud: { x86: "not enabled", x64: X64_WORKER_URL ? "worker endpoint configured; execution remains disabled pending isolated-worker verification" : "worker not configured", arm64: "not promised" },
+  features: { peInspection: true, sessionReservation: true, sessionStatus: true, sessionCancellation: true, x64WorkerRouting: true, binaryExecution: false, desktopStreaming: false },
+  note: "Hybrid routing metadata is prepared. No uploaded program is executed until a separately isolated x64 worker is deployed and verified."
 }));
 
 app.listen(PORT, "0.0.0.0", () => console.log(`mintows runtime gateway listening on ${PORT}`));
