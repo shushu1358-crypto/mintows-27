@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: mintows27-runtime-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: MINTOWS_RUNTIME_TOKEN
+        generateValue: true
+      - key: MAX_EXE_BYTES
+        value: "52428800"
