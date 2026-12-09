@@ -1,0 +1,35 @@
+services:
+  x64-worker:
+    build:
+      context: .
+      platforms: [linux/amd64]
+    container_name: mintows-x64-worker
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+      - /run:size=64m
+    volumes:
+      - wine-home:/home/worker
+    ports:
+      - "127.0.0.1:10000:10000"
+      - "127.0.0.1:6080:6080"
+    environment:
+      MINTOWS_X64_WORKER_TOKEN: \${MINTOWS_X64_WORKER_TOKEN:?set a strong token}
+      MINTOWS_X64_EXECUTION_ENABLED: "false"
+      MINTOWS_X64_DESKTOP_URL: \${MINTOWS_X64_DESKTOP_URL:-}
+      MAX_UPLOAD_BYTES: "52428800"
+      EXECUTION_TIMEOUT_MS: "300000"
+    mem_limit: 4g
+    cpus: 2.0
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [worker_net]
+volumes:
+  wine-home:
+networks:
+  worker_net:
+    internal: true
