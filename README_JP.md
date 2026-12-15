@@ -38,3 +38,7 @@ This repository contains the mintows 27.1.3 web build and the optional hybrid-ru
 - x64/ARM64は32bitランタイムへ誤投入しないよう停止し、クラウドワーカー未接続の案内を表示します。
 - `GET /api/x64/status` でワーカー状態を確認できます。
 - 現在は隔離ワーカー・実行・画面転送は未実装で、実行は無効のままです。詳細は `runtime-gateway/X64_WORKER_SPEC_JP.md` を参照してください。
+
+
+## iframe埋め込み
+Render Gatewayから配信するmintowsはiframe埋め込みを許可しています。既定では全オリジンを許可します。制限する場合は `MINTOWS_FRAME_ANCESTORS` を設定してください。詳細は `runtime-gateway/README_JP.md` を参照。

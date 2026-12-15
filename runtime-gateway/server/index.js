@@ -4,7 +4,14 @@ import crypto from "node:crypto";
 
 const app = express();
 app.disable("x-powered-by");
-app.use(helmet({ contentSecurityPolicy: false }));
+// Allow iframe embedding. CSP frame-ancestors controls who may embed this app.
+app.use(helmet({ contentSecurityPolicy: false, xFrameOptions: false }));
+app.use((req, res, next) => {
+  const ancestors = process.env.MINTOWS_FRAME_ANCESTORS || "*";
+  res.setHeader("Content-Security-Policy", `frame-ancestors ${ancestors}`);
+  res.removeHeader("X-Frame-Options");
+  next();
+});
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static("public"));
 
