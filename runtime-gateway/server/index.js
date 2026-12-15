@@ -5,7 +5,12 @@ import crypto from "node:crypto";
 const app = express();
 app.disable("x-powered-by");
 // Allow iframe embedding. CSP frame-ancestors controls who may embed this app.
-app.use(helmet({ contentSecurityPolicy: false, xFrameOptions: false }));
+app.use(helmet({
+  contentSecurityPolicy: false,
+  xFrameOptions: false,
+  // Do not emit CORP: same-origin; Google Sites embeds this page cross-origin.
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 app.use((req, res, next) => {
   const ancestors = process.env.MINTOWS_FRAME_ANCESTORS || "*";
   res.setHeader("Content-Security-Policy", `frame-ancestors ${ancestors}`);

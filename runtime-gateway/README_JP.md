@@ -50,3 +50,8 @@
 - 制限する場合はRender環境変数 `MINTOWS_FRAME_ANCESTORS` に許可オリジンを空白区切りで指定します。例：`'self' https://example.com https://*.example.net`
 - GitHub Pages版は通常iframeを妨げるヘッダーを付けません。独自ホスト側でヘッダーを設定している場合はそちらも確認してください。
 - iframe内ではブラウザのサードパーティCookie・ストレージ制限により、一部のログイン/保存機能が通常表示と異なる場合があります。
+
+
+## Google Sites iframe修正
+Helmetの既定値 `Cross-Origin-Resource-Policy: same-origin` はGoogle Sitesからのクロスオリジン埋め込みを妨げる場合があるため、`cross-origin` に変更しています。`X-Frame-Options` は送信せず、`Content-Security-Policy: frame-ancestors` で許可元を制御します。
+デプロイ後に `curl.exe -I https://<your-render-host>/` を実行し、`cross-origin-resource-policy: cross-origin` と `content-security-policy: frame-ancestors ...` を確認してください。
